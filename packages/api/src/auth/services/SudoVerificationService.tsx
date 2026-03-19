@@ -21,6 +21,7 @@ import type {AuthService} from '@fluxer/api/src/auth/AuthService';
 import type {AuthMfaService} from '@fluxer/api/src/auth/services/AuthMfaService';
 import {getSudoModeService} from '@fluxer/api/src/auth/services/SudoModeService';
 import {SUDO_MODE_HEADER} from '@fluxer/api/src/middleware/SudoModeMiddleware';
+import {Logger} from '@fluxer/api/src/Logger';
 import type {User} from '@fluxer/api/src/models/User';
 import type {HonoEnv} from '@fluxer/api/src/types/HonoEnv';
 import {setSudoCookie} from '@fluxer/api/src/utils/SudoCookieUtils';
@@ -89,6 +90,10 @@ async function verifySudoMode(
 		});
 
 		if (!result.success) {
+			Logger.warn(
+				{userId: user.id, mfaMethod: body.mfa_method, hasMfa, hasCode: !!body.mfa_code},
+				'Sudo MFA verification failed',
+			);
 			throw InputValidationError.fromCode('mfa_code', ValidationErrorCodes.INVALID_MFA_CODE);
 		}
 

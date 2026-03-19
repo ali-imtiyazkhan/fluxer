@@ -233,8 +233,12 @@ export class UserAccountService {
 
 		await this.updatePropagator.dispatchUserUpdate(updatedUser);
 
-		if (hasPartialUserFieldsChanged(user, updatedUser)) {
+		const emailActuallyChanged = user.email?.toLowerCase() !== updatedUser.email?.toLowerCase();
+		if (hasPartialUserFieldsChanged(user, updatedUser) || emailActuallyChanged) {
 			await this.updatePropagator.updateUserCache(updatedUser);
+		}
+		if (emailActuallyChanged) {
+			await this.updatePropagator.invalidateUserCache(user.id);
 		}
 
 		const nameChanged =
